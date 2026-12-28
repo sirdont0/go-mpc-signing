@@ -101,6 +101,7 @@
 | `go test -run 'TestDurableDKG(CheckpointCrashes\|RecoveryRequiresBothShares)$' -count=1 -timeout=15m` из `research/eoa` | **PASS** — восемь DKG checkpoints для CMP/GG18 и negative recovery case; 169.603 s |
 | `make lab-check` | **PASS** — FROST, Taurus CMP, BNB GG18; run ID `20261228T145836Z-1762186660` |
 | `make verify` после Git rebase | **PASS** — `make check` + all-profile `lab-check`, `lab-race`, `lab-faults`, `lab-fault-race`; все три backend PASS. Run IDs: `163939Z-179170412`, `164320Z-4219476676`, `165900Z-84033938`, `170306Z-4007630607` |
+| `cd research/eoa && go test ./... -count=1 && go vet ./... && go mod verify` после rebase | **PASS** — полный EOA module test suite 547.223 s; vet и module integrity тоже PASS |
 
 В первом all-profile запуске `make lab-check` тестовая проверка encrypted-share corruption ожидала текст `share authentication rejected`, хотя реальный startup recovery корректно завершался сообщением `committed DKG share authentication failed`. После проверки кода assertion исправлен на фактический контракт отказа. Проверка не ослаблена: оба процесса должны завершиться с ошибкой, а владелец повреждённой доли — вернуть ожидаемую ошибку аутентификации. Повторный E2E и all-profile check прошли.
 

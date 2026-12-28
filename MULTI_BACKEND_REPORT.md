@@ -64,6 +64,7 @@
 | Root `make fuzz` после TLS hardening (4 targets) | PASS: 6 238 106 executions суммарно |
 | Fresh root `go test ./... -count=1`, `go test -race ./... -count=1`, `go vet ./...` | PASS по всем пакетам 28.12.2026 |
 | Fresh nested `research/eoa: go test ./... -count=1`, `go vet ./...`, `go mod verify` | PASS; полный test run 365.716 s; toolchain go1.26.12 |
+| Post-rebase full `research/eoa` module verification | PASS: `go test ./... -count=1` — 547.223 s; `go vet ./...`; `go mod verify` |
 | All-profile `lab-race` | PASS: `data/lab/20261228T001725Z-847596088/summary.json`; FROST, CMP, GG18 |
 | All-profile `lab-fault-race` | PASS: `data/lab/20261227T234404Z-2158362251/summary.json`; frame crash and state conflict under race detector |
 | Renewed all-profile `lab-check` (28.12.2026) | PASS: `data/lab/20261228T145836Z-1762186660/summary.json`; durable E2E, policy, protocol, adapter, vet and module checks for FROST/CMP/GG18 |
