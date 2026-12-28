@@ -1108,8 +1108,8 @@ func runDurablePipeline(t *testing.T, batch, rounds int, fullFaults bool) {
 					t.Fatal(err)
 				}
 				_, exits, logs = h.run("sign", []signedIntent{makeIntent(t, profile, h.signer, 3000)}, -1, false)
-				if exits != [2]int{1, 1} || !strings.Contains(logs[0], "share authentication rejected") {
-					t.Fatal("tampered persisted share accepted")
+				if exits != [2]int{1, 1} || !strings.Contains(logs[0], "committed DKG share authentication failed") {
+					t.Fatalf("tampered persisted share was not rejected during startup recovery: exits=%v", exits)
 				}
 				// Corrupt both audit chains to exercise mandatory startup rejection.
 				for i := range 2 {

@@ -1,6 +1,6 @@
 GO ?= go
 
-.PHONY: run check fmt-check test race vet process-check build fuzz vuln gosec dependency-check
+.PHONY: run check verify fmt-check test race vet process-check build fuzz vuln gosec dependency-check
 
 run:
 	$(GO) run ./cmd/mpc demo
@@ -67,3 +67,12 @@ lab-fault-race:
 
 lab-anvil:
 	$(GO) run ./cmd/mpc-lab -backends taurus-cmp,bnb-gg18 -suite anvil -jobs 1
+
+# Full sequential acceptance suite for all three registered profiles.
+# Extended stress, benchmark and Docker/Anvil suites remain opt-in.
+verify:
+	$(MAKE) check
+	$(MAKE) lab-check
+	$(MAKE) lab-race
+	$(MAKE) lab-faults
+	$(MAKE) lab-fault-race

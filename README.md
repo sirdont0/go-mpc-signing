@@ -1,6 +1,19 @@
-# Standalone MPC Signing Module
+# Threshold MPC Signing Lab
 
 Самостоятельный учебный прототип пороговой подписи **2-of-2** на Go. Два независимых процесса участников A и B генерируют общий Ed25519-совместимый ключ через DKG и совместно создают подпись FROST. Координатор управляет раундами, но не получает приватные доли и секретные пакеты DKG.
+
+[![CI](https://github.com/sirdont0/task-2-mpc/actions/workflows/ci.yml/badge.svg)](https://github.com/sirdont0/task-2-mpc/actions/workflows/ci.yml)
+![Go](https://img.shields.io/badge/Go-1.26.3-00ADD8?logo=go)
+![Scope](https://img.shields.io/badge/scope-education%20%2B%20research-orange)
+
+> **Статус:** воспроизводимая учебная и исследовательская лаборатория. Это не production custody service, не СКЗИ и не подтверждение сертификации.
+
+| Профиль | Назначение | Статус |
+| --- | --- | --- |
+| FROST Ed25519 2-of-2 | Основной стенд исходного задания | Реализован; локальные process/race checks |
+| Taurus CMP secp256k1 | Сравнительный Ethereum EOA backend | Research only |
+| BNB GG18 secp256k1 | Сравнительный Ethereum EOA backend | Research only |
+| Custody activation (C3) | Реальная эксплуатация и хранение активов | **BLOCKED** — нет независимых trust domains, HSM/СКЗИ, anti-rollback anchor и внешнего аудита |
 
 **Цель** — показать распределённую генерацию ключа и стандартную подпись при участии обоих модулей, локальное хранение долей, отказ при недоступности участника и проверяемый журнал действий. Для сдачи выбран FROST Ed25519. У него два раунда подписи, а итог проверяет стандартная библиотека Go. Taurus CMP и BNB GG18 сравниваются отдельно для будущего профиля Ethereum EOA.
 
@@ -12,7 +25,10 @@
 | [Спецификация](SPEC.md) | Архитектура, соответствие интерфейсу, критерии и открытые работы |
 | [Сравнение протоколов](PROTOCOL_COMPARISON.md) | Выбор FROST и оценка двух ECDSA-кандидатов |
 | [Отчёт о реализации](IMPLEMENTATION_REPORT.md) | Реализованные функции, фактические тесты и ограничения |
-| [План проверок](SECURITY_TESTING.md) | Команды, покрытие и ограничения проверок |
+| [План проверок](SECURITY_TESTING.md) | Негативные сценарии, инструменты и security boundaries |
+| [Этапы разработки](DEVELOPMENT_LOG.md) | Цели, решения, этапы, проверенные результаты и остаточные ограничения |
+| [Многопрофильный отчёт](MULTI_BACKEND_REPORT.md) | FROST/CMP/GG18, актуальные проверки и security gates |
+| [Durable EOA отчёт](DURABLE_EOA_REPORT.md) | Crash/restart, local EVM и результаты EOA-лаборатории |
 
 ## Ethereum EOA — отдельный research lab
 
@@ -86,7 +102,8 @@ go run ./cmd/mpc demo
 Четыре проверки исходного задания, соответствие учебному интерфейсу и открытые работы описаны в [матрице приёмки](SPEC.md#8-приёмка-исходного-задания).
 
 ```bash
-make check
+make check   # быстрые проверки основного FROST-модуля
+make verify  # полный последовательный набор для всех трёх профилей
 ```
 
 `make check` выполняет:
@@ -96,6 +113,8 @@ make check
 3. `go test -race ./... -count=1`;
 4. `go vet ./...`;
 5. реальный process-level demo через `go run ./cmd/mpc demo`.
+
+`make verify` последовательно запускает `make check`, `make lab-check`, `make lab-race`, `make lab-faults` и `make lab-fault-race`. Расширенные `make lab-stress`, `make lab-anvil` и `make lab-bench` запускаются отдельно: это более длительные нагрузочные и локально-EVM проверки.
 
 Важно: `research/eoa` — отдельный Go module, поэтому корневой `go test ./...` и `make check` намеренно не включают его тесты. Для EOA-кандидатов используйте `make lab-check` и `make lab-race`; для process crash/replay — `make lab-faults` и `make lab-fault-race`; для stress и локальной EVM — `make lab-stress` и `make lab-anvil`. Все эти сценарии работают только с синтетическими ключами и локальными тестовыми цепочками.
 

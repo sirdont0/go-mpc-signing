@@ -30,6 +30,19 @@ The first expanded frame-fault test failed at CMP party-0 frame 7; deterministic
 | `make lab-anvil` | CMP and GG18 PASS, `data/lab/20261227T233907Z-4044595303/summary.json`; 5+5 receipts, five worker-pair restarts per key. Engine v1.11.0 (arm64 digest `sha256:b8990eb9d5245ac98aa96769c9fb673d80d29b94cbd6474ea93535a80a942d81`) |
 | Build and initial renewed SCA/fuzz | PASS, `data/lab/security-durable-20261228/status.txt`; root and EOA govulncheck no known vulnerabilities, root gosec 0 issues; SBOM 127 components; four EOA fuzz targets 385,387 executions total, four root targets PASS. These runs precede the final lab-only test adjustments; no module versions changed. |
 
+## Fresh verification — 28.12.2026
+
+После исправления устаревшего assertion в startup-recovery negative test:
+
+| Проверка | Результат |
+| --- | --- |
+| `TestDurableEOAPipeline/CMP` | **PASS** — 11 local receipts, 10 signatures; tampered persisted share отклонена при startup recovery |
+| `TestDurableEOAPipeline/GG18` | **PASS** — 11 local receipts, 10 signatures; tampered persisted share отклонена при startup recovery |
+| `make lab-check` | **PASS** — FROST Ed25519, Taurus CMP и BNB GG18; run ID `20261228T145836Z-1762186660` |
+| Root `make check` | **PASS** — unit/integration, race detector, vet, DKG dependency и process demo |
+
+Для отдельного EOA E2E запуска CMP: DKG 3,230 ms; batch из 10 подписей — 13,618 ms; sign p50/p95/p99 — 1,289/1,566/1,566 ms. GG18: DKG 13,467 ms; batch — 5,170 ms; sign p50/p95/p99 — 449/717/717 ms. Это локальные измерения на одном хосте, не WAN benchmark и не SLA. Начальный FAIL был вызван несовпадающей ожидаемой строкой ошибки в тесте; тест теперь проверяет реальное сообщение startup recovery и ненулевые exit codes обоих процессов. Остальные исторические прогоны ниже сохраняют собственные даты и run IDs.
+
 ## EOA_SPEC acceptance boundaries
 
 | ID | Laboratory evidence | Remaining gap |

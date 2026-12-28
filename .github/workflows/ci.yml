@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  root:
+    name: FROST baseline
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26.3"
+          cache: true
+          cache-dependency-path: |
+            go.sum
+            third_party/bytemare-dkg/go.sum
+      - name: Run root checks
+        run: make check
+
+  eoa-lab:
+    name: CMP / GG18 lab
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26.12"
+          cache: true
+          cache-dependency-path: research/eoa/go.sum
+      - name: Run all-profile durable and protocol checks
+        run: make lab-check
+      - name: Run all-profile race suite
+        run: make lab-race
+      - name: Run crash and replay fault injection
+        run: make lab-faults
+      - name: Run crash and replay fault injection under race detector
+        run: make lab-fault-race
+
+  extended:
+    name: Extended local EVM and stress suites
+    if: github.event_name == 'workflow_dispatch'
+    needs: [root, eoa-lab]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26.12"
+          cache: true
+          cache-dependency-path: research/eoa/go.sum
+      - name: Pull pinned Anvil image (linux/amd64)
+        run: docker pull ghcr.io/foundry-rs/foundry@sha256:31f52859173539e66d63e1d025fd5f0920103303c2dfe60e99cddd7816866b0b
+      - name: Run stress suite
+        run: make lab-stress
+      - name: Run independent Anvil local-chain suite
+        run: make lab-anvil
+      - name: Run sequential EOA benchmark
+        run: make lab-bench
