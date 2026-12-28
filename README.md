@@ -1,12 +1,20 @@
-# Threshold MPC Signing Lab
+# Go MPC Signing
+
+[![CI](https://github.com/sirdont0/go-mpc-signing/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sirdont0/go-mpc-signing/actions/workflows/ci.yml)
 
 Самостоятельный учебный прототип пороговой подписи **2-of-2** на Go. Два независимых процесса участников A и B генерируют общий Ed25519-совместимый ключ через DKG и совместно создают подпись FROST. Координатор управляет раундами, но не получает приватные доли и секретные пакеты DKG.
 
-[![CI](https://github.com/sirdont0/task-2-mpc/actions/workflows/ci.yml/badge.svg)](https://github.com/sirdont0/task-2-mpc/actions/workflows/ci.yml)
-![Go](https://img.shields.io/badge/Go-1.26.3-00ADD8?logo=go)
-![Scope](https://img.shields.io/badge/scope-education%20%2B%20research-orange)
-
 > **Статус:** воспроизводимая учебная и исследовательская лаборатория. Это не production custody service, не СКЗИ и не подтверждение сертификации.
+
+## Обзор модуля
+
+| Раздел | Как начать |
+| --- | --- |
+| Запуск | `make run` |
+| Проверка | `make verify` для FROST и EOA lab |
+| Документация | [Спецификация](SPEC.md) · [Указатель](docs/README.md) |
+
+**Модули:** [Go Authorization](https://github.com/sirdont0/go-authorization) · Go MPC Signing · [Go Sepolia Ledger](https://github.com/sirdont0/go-sepolia-ledger)
 
 | Профиль | Назначение | Статус |
 | --- | --- | --- |
