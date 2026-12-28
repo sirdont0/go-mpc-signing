@@ -137,7 +137,7 @@ FROST подходит для сдачи благодаря двум раунд�
 MPC-01–08 остаются обязательными для исходного задания. Ethereum EOA backend должен пройти их применимую часть и новые acceptance tests; не подменять стандартный Ethereum digest произвольной строкой с application context. Сравнить Go Taurus CMP и GG18 по версии, threat model, DKG, peer transport, security proof/session binding, audit/advisory evidence, latency и recovery. Не использовать unverified library для реальных средств. Если кандидаты не проходят gate, сохранить проверяемый FROST baseline и явно зафиксировать BLOCKED EOA.
 
 Priorities:
-1. Закрыть или явно задокументировать P0 gaps существующего FROST: protocol-level DKG session binding, durable one-time state, независимая проверка политики, process-level fault/restart и audit integrity. Два процесса — не аппаратная независимость.
+1. Независимо проверить и усилить реализованный FROST protocol-level DKG proof-context binding, durable one-time state, независимую проверку политики, process-level fault/restart и audit integrity. Session context теперь входит в Fiat–Shamir challenge через локальный DKG fork; это требует отдельного криптографического review. Два процесса — не аппаратная независимость.
 2. Реализовать отдельный EOA online-signing backend с versioned key profile, local share state, no key export; независимая проверка EIP-1559 подписи/адреса и fail-closed negative cases.
 3. Тестировать local EVM с отдельным test profile; только согласованная testnet интеграция, без mainnet, без реальных ключей и без произвольного raw signing endpoint.
 4. Production gate: actual independent hosts, backup/rollback/refresh, key ceremonies, independent audit and validated HSM/СКЗИ model. No claims of certification by code tests.

@@ -217,8 +217,15 @@ func (p *bnbParty) params(phase string) (*tss.Parameters, error) {
 	nonce := new(big.Int).SetBytes(h.Sum(nil))
 	clear(self[:])
 	clear(peer)
-	if os.Getenv("EOA_LAB_WRONG_NONCE") == "1" && strings.Contains(phase, "/sign/") {
-		nonce.Add(nonce, big.NewInt(1))
+	switch os.Getenv("EOA_LAB_WRONG_NONCE_PHASE") {
+	case "dkg":
+		if strings.Contains(phase, "/dkg") {
+			nonce.Add(nonce, big.NewInt(1))
+		}
+	case "sign":
+		if strings.Contains(phase, "/sign/") {
+			nonce.Add(nonce, big.NewInt(1))
+		}
 	}
 	if nonce.Sign() <= 0 {
 		return nil, errors.New("invalid session nonce")

@@ -162,14 +162,14 @@ func TestLabWorker(t *testing.T) {
 }
 
 type pairOptions struct {
-	missing    int
-	crashParty int
-	crashPhase string
-	wrongNonce bool
-	fault      string
-	samples    int
-	skipLocal  bool
-	localOnly  bool
+	missing         int
+	crashParty      int
+	crashPhase      string
+	wrongNoncePhase string
+	fault           string
+	samples         int
+	skipLocal       bool
+	localOnly       bool
 }
 
 func runPair(t *testing.T, kind string, opts pairOptions) ([2]result, error) {
@@ -208,7 +208,11 @@ func runPair(t *testing.T, kind string, opts pairOptions) ([2]result, error) {
 			continue
 		}
 		cmd := exec.CommandContext(ctx, exe, "-test.run=^TestLabWorker$", "-test.v", "-test.timeout=4m")
-		cmd.Env = append(os.Environ(), "EOA_LAB_CANDIDATE="+kind, "EOA_LAB_PARTY="+strconv.Itoa(i), "EOA_LAB_SESSION="+hex.EncodeToString(id[:]), "GOMAXPROCS=2", "EOA_LAB_SAMPLES="+strconv.Itoa(opts.samples), "EOA_LAB_CRASH_PHASE=", "EOA_LAB_WRONG_NONCE=0", "EOA_LAB_SKIP_LOCAL=0", "EOA_LAB_LOCAL_ONLY=0", "EOA_LAB_FAULT=")
+		wrongNoncePhase := ""
+		if i == 0 {
+			wrongNoncePhase = opts.wrongNoncePhase
+		}
+		cmd.Env = append(os.Environ(), "EOA_LAB_CANDIDATE="+kind, "EOA_LAB_PARTY="+strconv.Itoa(i), "EOA_LAB_SESSION="+hex.EncodeToString(id[:]), "GOMAXPROCS=2", "EOA_LAB_SAMPLES="+strconv.Itoa(opts.samples), "EOA_LAB_CRASH_PHASE=", "EOA_LAB_WRONG_NONCE_PHASE="+wrongNoncePhase, "EOA_LAB_SKIP_LOCAL=0", "EOA_LAB_LOCAL_ONLY=0", "EOA_LAB_FAULT=")
 		if opts.localOnly {
 			if opts.skipLocal {
 				return results, fmt.Errorf("invalid local-only options")
@@ -220,9 +224,6 @@ func runPair(t *testing.T, kind string, opts pairOptions) ([2]result, error) {
 		}
 		if opts.fault != "" && i == 0 {
 			cmd.Env = append(cmd.Env, "EOA_LAB_FAULT="+opts.fault)
-		}
-		if opts.wrongNonce && i == 0 {
-			cmd.Env = append(cmd.Env, "EOA_LAB_WRONG_NONCE=1")
 		}
 		if i == opts.crashParty && opts.crashPhase != "" {
 			cmd.Env = append(cmd.Env, "EOA_LAB_CRASH_PHASE="+opts.crashPhase)
@@ -267,7 +268,7 @@ func runPair(t *testing.T, kind string, opts pairOptions) ([2]result, error) {
 			if failure == nil {
 				failure = fmt.Errorf("party %d exited unsuccessfully: %w", d.idx, d.err)
 			}
-			if opts.missing < 0 && opts.crashPhase == "" && !opts.wrongNonce && opts.fault == "" {
+			if opts.missing < 0 && opts.crashPhase == "" && opts.wrongNoncePhase == "" && opts.fault == "" {
 				cancel()
 			}
 		}
@@ -300,7 +301,7 @@ func runPair(t *testing.T, kind string, opts pairOptions) ([2]result, error) {
 		if !found && failure == nil {
 			return results, fmt.Errorf("missing public result from party %d", i)
 		}
-		if failure != nil && opts.missing < 0 && opts.crashPhase == "" && !opts.wrongNonce && opts.fault == "" { // no raw logs or protocol payload in report; worker errors are generic
+		if failure != nil && opts.missing < 0 && opts.crashPhase == "" && opts.wrongNoncePhase == "" && opts.fault == "" { // no raw logs or protocol payload in report; worker errors are generic
 			for _, line := range strings.Split(logs[i].String(), "\n") {
 				if strings.HasPrefix(line, "EOA_LAB_STAGE ") || strings.Contains(line, "DKG failed:") || strings.Contains(line, "sign failed:") || strings.Contains(line, "transaction outside lab policy") || strings.Contains(line, "ECDSA verification failed") {
 					t.Logf("party %d: %s", i, line)
@@ -308,7 +309,7 @@ func runPair(t *testing.T, kind string, opts pairOptions) ([2]result, error) {
 			}
 		}
 	}
-	if opts.missing >= 0 || opts.crashPhase != "" || opts.wrongNonce || opts.fault != "" {
+	if opts.missing >= 0 || opts.crashPhase != "" || opts.wrongNoncePhase != "" || opts.fault != "" {
 		if ctx.Err() != nil {
 			return results, fmt.Errorf("fault run exceeded deadline: %w", ctx.Err())
 		}
@@ -331,11 +332,12 @@ func runPair(t *testing.T, kind string, opts pairOptions) ([2]result, error) {
 				return results, fmt.Errorf("fault was not cleanly rejected by the receiving participant")
 			}
 			t.Logf("%s %s: injected, receiving participant rejected, no public signature", kind, opts.fault)
-		} else if opts.wrongNonce {
+		} else if opts.wrongNoncePhase != "" {
 			if exits != [2]int{1, 1} || (!strings.Contains(logs[0].String(), "GG18 message rejected") && !strings.Contains(logs[1].String(), "GG18 message rejected")) {
-				return results, fmt.Errorf("nonce mismatch not rejected by library; exits=%v", exits)
+				return results, fmt.Errorf("%s nonce mismatch not rejected by library; exits=%v", opts.wrongNoncePhase, exits)
 			}
-			t.Log("BNB v4: differing internal nonces with identical outer context rejected by library")
+			t.Logf("BNB v4: differing internal nonces in %s phase rejected by library", opts.wrongNoncePhase)
+			return results, nil
 		} else if exits[opts.crashParty] != 42 || exits[1-opts.crashParty] != 1 {
 			return results, fmt.Errorf("unexpected exits %v, wanted injected crash and peer rejection", exits)
 		}
@@ -504,8 +506,12 @@ func TestCandidateFaults(t *testing.T) {
 }
 
 func TestBNBNonceMismatch(t *testing.T) {
-	if _, err := runPair(t, "GG18", pairOptions{missing: -1, crashParty: -1, wrongNonce: true}); err != nil {
-		t.Fatal(err)
+	for _, phase := range []string{"dkg", "sign"} {
+		t.Run(phase, func(t *testing.T) {
+			if _, err := runPair(t, "GG18", pairOptions{missing: -1, crashParty: -1, wrongNoncePhase: phase}); err != nil {
+				t.Fatal(err)
+			}
+		})
 	}
 }
 
