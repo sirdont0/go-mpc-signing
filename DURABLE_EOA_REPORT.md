@@ -35,6 +35,10 @@ The first expanded frame-fault test failed at CMP party-0 frame 7; deterministic
 | `make lab-fault-race` (28 Dec, renewed) | All three PASS, `data/lab/20261228T160017Z-3707011777/summary.json`; signing-frame crash and state-conflict tests under race detector. DKG checkpoint injection is run by `lab-faults` without race instrumentation |
 | `TestDurableDKGCheckpointCrashes` + `TestDurableDKGRecoveryRequiresBothShares` | PASS, `go test -run 'TestDurableDKG(CheckpointCrashes\|RecoveryRequiresBothShares)$' -count=1 -timeout=15m` in `research/eoa`; 169.603s. Covers both CMP and GG18 |
 | Root `make check` (28 Dec, renewed) | PASS: formatting, root unit tests, root `-race`, `go vet`, nested bytemare DKG tests/vet/module verification and two-process demo |
+| Post-rebase all-profile `make lab-race` | PASS, `data/lab/20261228T164320Z-4219476676/summary.json`; FROST/CMP/GG18. CMP durable E2E 577.169 s and protocol suite 348.286 s under race instrumentation |
+| Post-rebase all-profile `make lab-faults` | PASS, `data/lab/20261228T165900Z-84033938/summary.json`; both CMP and GG18 passed all eight DKG durability checkpoints, signing-frame crashes and state-conflict cases |
+| Post-rebase all-profile `make lab-fault-race` | PASS, `data/lab/20261228T170306Z-4007630607/summary.json`; both ECDSA backends passed signing-frame SIGKILL and state-conflict suites under race detector |
+| Post-rebase `make verify` | PASS; complete sequential `make check`, `lab-check`, `lab-race`, `lab-faults` and `lab-fault-race` suite for all three profiles |
 | `make lab-anvil` | CMP and GG18 PASS, `data/lab/20261227T233907Z-4044595303/summary.json`; 5+5 receipts, five worker-pair restarts per key. Engine v1.11.0 (arm64 digest `sha256:b8990eb9d5245ac98aa96769c9fb673d80d29b94cbd6474ea93535a80a942d81`) |
 | Build and initial renewed SCA/fuzz | PASS, `data/lab/security-durable-20261228/status.txt`; root and EOA govulncheck no known vulnerabilities, root gosec 0 issues; SBOM 127 components; four EOA fuzz targets 385,387 executions total, four root targets PASS. These runs precede the final lab-only test adjustments; no module versions changed. |
 
@@ -48,6 +52,7 @@ The first expanded frame-fault test failed at CMP party-0 frame 7; deterministic
 | `TestDurableEOAPipeline/GG18` | **PASS** — 11 local receipts, 10 signatures; tampered persisted share отклонена при startup recovery |
 | `make lab-check` | **PASS** — FROST Ed25519, Taurus CMP и BNB GG18; run ID `20261228T145836Z-1762186660` |
 | Root `make check` | **PASS** — unit/integration, race detector, vet, DKG dependency и process demo |
+| Full `make verify` after rebase | **PASS** — all-profile check/race/fault/fault-race; run IDs `163939Z-179170412`, `164320Z-4219476676`, `165900Z-84033938`, `170306Z-4007630607` |
 
 Для отдельного EOA E2E запуска CMP: DKG 3,230 ms; batch из 10 подписей — 13,618 ms; sign p50/p95/p99 — 1,289/1,566/1,566 ms. GG18: DKG 13,467 ms; batch — 5,170 ms; sign p50/p95/p99 — 449/717/717 ms. Это локальные измерения на одном хосте, не WAN benchmark и не SLA. Начальный FAIL был вызван несовпадающей ожидаемой строкой ошибки в тесте; тест теперь проверяет реальное сообщение startup recovery и ненулевые exit codes обоих процессов. Остальные исторические прогоны ниже сохраняют собственные даты и run IDs.
 
