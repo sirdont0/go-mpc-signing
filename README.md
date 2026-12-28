@@ -48,8 +48,8 @@ make lab-check   # все три, параллельно
 make lab-race    # все три с Go race detector
 make lab-bench   # только сопоставимые EOA-кандидаты, последовательно
 make lab-stress  # 240 FROST signatures; 101 local EOA receipts на профиль
-make lab-faults  # SIGKILL после исходящих signing frames, replay и state contention
-make lab-fault-race # то же с race detector
+make lab-faults  # DKG crash checkpoints, signing-frame SIGKILL, replay и state contention
+make lab-fault-race # signing-frame/state-conflict сценарии с race detector
 make lab-anvil   # отдельный Docker Anvil; предварительно загрузить pinned image (см. research/eoa/README.md)
 go run ./cmd/mpc-lab -backends bnb-gg18,taurus-cmp -suite check -jobs 2
 ```
@@ -116,7 +116,7 @@ make verify  # полный последовательный набор для �
 
 `make verify` последовательно запускает `make check`, `make lab-check`, `make lab-race`, `make lab-faults` и `make lab-fault-race`. Расширенные `make lab-stress`, `make lab-anvil` и `make lab-bench` запускаются отдельно: это более длительные нагрузочные и локально-EVM проверки.
 
-Важно: `research/eoa` — отдельный Go module, поэтому корневой `go test ./...` и `make check` намеренно не включают его тесты. Для EOA-кандидатов используйте `make lab-check` и `make lab-race`; для process crash/replay — `make lab-faults` и `make lab-fault-race`; для stress и локальной EVM — `make lab-stress` и `make lab-anvil`. Все эти сценарии работают только с синтетическими ключами и локальными тестовыми цепочками.
+Важно: `research/eoa` — отдельный Go module, поэтому корневой `go test ./...` и `make check` намеренно не включают его тесты. Для EOA-кандидатов используйте `make lab-check` и `make lab-race`; для DKG checkpoint crash/recovery, signing-frame crash/replay и state contention — `make lab-faults`; `make lab-fault-race` повторяет signing-frame/state-conflict сценарии с race detector. Для stress и локальной EVM — `make lab-stress` и `make lab-anvil`. Все эти сценарии работают только с синтетическими ключами и локальными тестовыми цепочками. Фактические результаты и границы доказательств приведены в [durable EOA отчёте](DURABLE_EOA_REPORT.md).
 
 Дополнительные проверки:
 

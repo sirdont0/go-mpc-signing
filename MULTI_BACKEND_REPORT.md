@@ -217,6 +217,11 @@ side-channel устойчивость или безопасность конкр
 | Fresh nested `research/eoa: go test ./... -count=1`, `go vet ./...`, `go mod verify` | PASS; полный test run 365.716 s; toolchain go1.26.12 |
 | All-profile `lab-race` | PASS: `data/lab/20261228T001725Z-847596088/summary.json`; FROST, CMP, GG18 |
 | All-profile `lab-fault-race` | PASS: `data/lab/20261227T234404Z-2158362251/summary.json`; frame crash and state conflict under race detector |
+| Renewed all-profile `lab-check` (28.12.2026) | PASS: `data/lab/20261228T145836Z-1762186660/summary.json`; durable E2E, policy, protocol, adapter, vet and module checks for FROST/CMP/GG18 |
+| Renewed all-profile `lab-race` (28.12.2026) | PASS: `data/lab/20261228T150155Z-3895004569/summary.json` and `data/lab/20261228T161017Z-1362811042/summary.json` |
+| Renewed all-profile `lab-faults` (28.12.2026) | PASS: `data/lab/20261228T155532Z-2443785080/summary.json`; CMP/GG18 DKG crash checkpoints, signing-frame SIGKILL and state-conflict tests |
+| Renewed all-profile `lab-fault-race` (28.12.2026) | PASS: `data/lab/20261228T160017Z-3707011777/summary.json`; signing-frame crash and state-conflict tests under race detector |
+| Root `make check` and focused DKG crash recovery (28.12.2026) | PASS; root unit/race/vet/dependency/process checks and CMP/GG18 eight-checkpoint DKG recovery plus missing-peer-share abort. Details: `DURABLE_EOA_REPORT.md` |
 | All-profile `lab-stress` | PASS: `data/lab/20261227T235014Z-502545125/summary.json`; 240 FROST signatures, 101 verified local EVM receipts per ECDSA profile |
 | Independent Anvil local EVM | PASS: `data/lab/20261227T233907Z-4044595303/summary.json`; five transfers per ECDSA profile across worker-pair restarts |
 

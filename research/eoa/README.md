@@ -31,6 +31,7 @@ go run github.com/CycloneDX/cyclonedx-gomod/cmd/cyclonedx-gomod@v1.12.0 mod -tes
 - `malicious_test.go`: strict GG18 phase/broadcast/type decoder, BNB decoder fuzz, synthetic malicious peer proof and routing rejection tests.
 - `durable_test.go`: immutable local key profile, per-party encrypted state, signed local authorization, TLS 1.3 mTLS/SPIFFE, operation reservation and commit, recovery, local EVM receipts, corruption and stress scenarios.
 - `frame_crash_test.go`: real SIGKILL after each observed outgoing signing frame on each party; replay rejection and fresh signing after restart.
+- `dkg_crash_test.go`: SIGKILL at eight DKG persistence/activation checkpoints for both CMP and GG18; restart recovery, exactly-once audit, peer-share agreement and fail-closed cleanup when the peer share is missing.
 - `state_conflict_test.go`: one-sided journal rollback and competing subprocesses for the same operation; no second public result.
 - `anvil_test.go`: separate pinned Docker Anvil with a generated loopback port, no fork URL or unlocked accounts; five local transfers per key with fresh workers.
 - `race_enabled_test.go`, `race_disabled_test.go`: preserve ten successful durable batch signatures while splitting them into 2 × 5 under instrumentation; keep the same approval/session expiry.
@@ -39,7 +40,7 @@ go run github.com/CycloneDX/cyclonedx-gomod/cmd/cyclonedx-gomod@v1.12.0 mod -tes
 See [EOA selection report](../../EOA_RESEARCH_REPORT.md) for acceptance status and limitations. Do not use the lab as a custody backend. Ephemeral keys disappear from the original test process; durable encrypted shares survive child exits but the enclosing test directory is removed at cleanup. Neither is evidence of secure erasure, independent administrative domains, or protection against a fully compromised host. Both parties rolling back requires an independently retained monotonic anchor. No presign inventory or production signing API is enabled.
 
 
-From the project root, run `make lab-check`, `make lab-race`, `make lab-faults`, `make lab-fault-race`, `make lab-stress` or `make lab-bench`. Stress and benchmark run sequentially; do not overlap CPU-heavy jobs when measuring latency. The pinned Taurus alpha pool can strand workers on unbuffered notifications, independently reproduced by a bounded probe; CMP uses the documented nil pool (serial computation within each party, concurrent independent parties). The old parallel-pool benchmarks are historical, not directly interchangeable with the new results.
+From the project root, run `make lab-check`, `make lab-race`, `make lab-faults`, `make lab-fault-race`, `make lab-stress` or `make lab-bench`. `lab-faults` includes DKG crash checkpoints, signing-frame SIGKILL and state-conflict/replay tests; `lab-fault-race` runs signing-frame and state-conflict tests with the race detector (DKG checkpoint crash injection remains in the non-race suite). Stress and benchmark run sequentially; do not overlap CPU-heavy jobs when measuring latency. The pinned Taurus alpha pool can strand workers on unbuffered notifications, independently reproduced by a bounded probe; CMP uses the documented nil pool (serial computation within each party, concurrent independent parties). The old parallel-pool benchmarks are historical, not directly interchangeable with the new results.
 
 ### Independent Anvil local chain
 

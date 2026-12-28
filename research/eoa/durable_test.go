@@ -124,6 +124,49 @@ func openShare(e durableEnvelope, kind string, party int, authority, key []byte)
 	}
 	return gcm.Open(nil, e.Nonce, e.Ciphertext, e.aad())
 }
+
+func removeOrphanShare(path, dir, keyID string) error {
+	if keyID == "" {
+		return nil
+	}
+	raw, err := store.ReadPrivateFile(path)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	var env durableEnvelope
+	if err = json.Unmarshal(raw, &env); err != nil {
+		return errors.New("orphan DKG share envelope is invalid")
+	}
+	if env.Profile.id() != keyID {
+		return nil
+	}
+	activeRaw, activeErr := store.ReadPrivateFile(filepath.Join(dir, "active.json"))
+	if activeErr == nil {
+		var activeID string
+		if json.Unmarshal(activeRaw, &activeID) != nil || activeID != "" {
+			return errors.New("refusing to remove a share while an activation marker exists")
+		}
+	} else if !errors.Is(activeErr, os.ErrNotExist) {
+		return activeErr
+	}
+	if err = os.Remove(path); err != nil {
+		return err
+	}
+	d, err := os.Open(dir)
+	if err != nil {
+		return err
+	}
+	syncErr := d.Sync()
+	closeErr := d.Close()
+	if syncErr != nil {
+		return syncErr
+	}
+	return closeErr
+}
+
 func serializeCandidate(p candidate) ([]byte, error) {
 	switch p := p.(type) {
 	case *cmpParty:
@@ -460,6 +503,26 @@ func TestDurableWorker(t *testing.T) {
 					t.Fatalf("committed DKG share authentication failed: %v", err)
 				}
 				clear(plain)
+				// A local share file is not enough to finish a pending DKG commit.
+				// Both workers must re-confirm the same persisted key after restart.
+				// This prevents one participant from activating a share when its peer
+				// crashed before publishing its own local share.
+				if err = durableBarrier(l, r.SessionID+"/dkg-recovery/"+r.KeyID); err != nil {
+					if r.Status == "finalizing" {
+						if err = dkgJournal.BeginAbort(r.SessionID); err != nil {
+							t.Fatalf("persist unconfirmed DKG abort intent: %v", err)
+						}
+						recordOnce("dkg-recovery", r.SessionID, r.OperationID, "", r.Digest, "aborted")
+						if err = dkgJournal.CompleteAbort(r.SessionID); err != nil {
+							t.Fatalf("complete unconfirmed DKG abort: %v", err)
+						}
+						if err = removeOrphanShare(path, dir, r.KeyID); err != nil {
+							t.Fatalf("remove unconfirmed DKG share: %v", err)
+						}
+						continue
+					}
+					t.Fatalf("committed DKG peer state could not be confirmed: %v", err)
+				}
 				recordOnce("dkg_completed", r.SessionID, r.OperationID, r.KeyID, r.Transcript, "persisted")
 				if r.Status == "finalizing" {
 					if err = dkgJournal.CompleteFinalize(r.SessionID); err != nil {
@@ -481,6 +544,9 @@ func TestDurableWorker(t *testing.T) {
 				}
 			case "aborted":
 				recordOnce("dkg-recovery", r.SessionID, r.OperationID, "", r.Digest, "aborted")
+				if err := removeOrphanShare(path, dir, r.KeyID); err != nil {
+					t.Fatalf("remove orphaned aborted DKG share: %v", err)
+				}
 			}
 		}
 	}
@@ -510,6 +576,7 @@ func TestDurableWorker(t *testing.T) {
 			t.Fatal("DKG rejected")
 		}
 		fmt.Println("EOA_LAB_STAGE dkg-done")
+		killAt("dkg-keygen")
 		res.DKGMS = time.Since(start).Milliseconds()
 		res.Public = crypto.CompressPubkey(pub)
 		profile := profileFor(kind, res.Public, authority)
@@ -522,6 +589,9 @@ func TestDurableWorker(t *testing.T) {
 			t.Fatal("DKG finalization intent failed")
 		}
 		killAt("dkg-finalizing")
+		if err = durableBarrier(l, run+"/dkg-finalizing/"+res.KeyID); err != nil {
+			t.Fatal("DKG finalization agreement failed")
+		}
 		plain, err := serializeCandidate(p)
 		if err != nil {
 			t.Fatal("share serialization failed")
@@ -538,6 +608,7 @@ func TestDurableWorker(t *testing.T) {
 		if err = durableBarrier(l, run+"/persisted/"+res.KeyID); err != nil {
 			t.Fatal("peer activation agreement failed")
 		}
+		killAt("dkg-peer-persisted")
 		recordOnce("dkg_completed", run, operationID, res.KeyID, transcriptDigest, "persisted")
 		killAt("dkg-audited")
 		if err = dkgJournal.CompleteFinalize(run); err != nil {
@@ -547,6 +618,7 @@ func TestDurableWorker(t *testing.T) {
 		if err = store.WriteJSONAtomic(activePath, res.KeyID, 0o600); err != nil {
 			t.Fatal("activation persist failed")
 		}
+		killAt("dkg-active")
 		if err = durableBarrier(l, run+"/active/"+res.KeyID); err != nil {
 			t.Fatal("peer activation failed")
 		}
@@ -642,6 +714,8 @@ func TestDurableWorker(t *testing.T) {
 			res.SignMS = append(res.SignMS, time.Since(start).Milliseconds())
 			res.SignBytes = append(res.SignBytes, l.bytes-before)
 		}
+	} else if stage == "recover" {
+		// Startup recovery above is the complete operation for this test stage.
 	} else {
 		t.Fatal("unknown durable stage")
 	}
@@ -692,6 +766,15 @@ func (h *durableHarness) run(stage string, requests []signedIntent, kill int, ba
 	return h.runWithFault(stage, requests, kill, badIdentity, "sign-reserved", freshID())
 }
 func (h *durableHarness) runWithFault(stage string, requests []signedIntent, kill int, badIdentity bool, fault, run string) ([2]durableResult, [2]int, [2]string) {
+	var faults [2]string
+	if kill >= 0 {
+		faults[kill] = fault
+	}
+	probe := fault == "probe" || strings.HasPrefix(fault, "frame-")
+	return h.runWithFaults(stage, requests, faults, badIdentity, run, probe)
+}
+
+func (h *durableHarness) runWithFaults(stage string, requests []signedIntent, faults [2]string, badIdentity bool, run string, probe bool) ([2]durableResult, [2]int, [2]string) {
 	t := h.t
 	t.Helper()
 	var result [2]durableResult
@@ -737,11 +820,11 @@ func (h *durableHarness) runWithFault(stage string, requests []signedIntent, kil
 		if i == 0 {
 			cmd.ExtraFiles = []*os.File{fd}
 		}
-		if fault == "probe" || strings.HasPrefix(fault, "frame-") {
+		if probe {
 			cmd.Env = append(cmd.Env, "EOA_LAB_PROBE=1")
 		}
-		if i == kill {
-			cmd.Env = append(cmd.Env, "EOA_LAB_KILL_STAGE="+fault)
+		if faults[i] != "" {
+			cmd.Env = append(cmd.Env, "EOA_LAB_KILL_STAGE="+faults[i])
 		}
 		cmd.Stdout = &logs[i]
 		cmd.Stderr = &logs[i]
@@ -778,10 +861,15 @@ func (h *durableHarness) runWithFault(stage string, requests []signedIntent, kil
 		}
 		t.Fatalf("durable worker timeout: profile=%s stage=%s batch=%d exits=%v", h.kind, stage, len(requests), exits)
 	}
-	if kill >= 0 && exits[kill] == -1 {
-		status, ok := cmds[kill].ProcessState.Sys().(syscall.WaitStatus)
-		if !ok || !status.Signaled() || status.Signal() != syscall.SIGKILL {
-			t.Fatal("injected worker did not terminate with SIGKILL")
+	for i := range 2 {
+		if faults[i] != "" {
+			if exits[i] != -1 {
+				t.Fatalf("injected party %d did not reach fault stage %q: exit=%d", i, faults[i], exits[i])
+			}
+			status, ok := cmds[i].ProcessState.Sys().(syscall.WaitStatus)
+			if !ok || !status.Signaled() || status.Signal() != syscall.SIGKILL {
+				t.Fatalf("injected party %d did not terminate with SIGKILL at %q", i, faults[i])
+			}
 		}
 	}
 	for i := range 2 {

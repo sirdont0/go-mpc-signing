@@ -127,7 +127,11 @@ func plan(id mpcprofile.ID, suite string) ([]step, error) {
 		return []step{s}, nil
 	}
 	if suite == "faults" || suite == "fault-race" {
-		return []step{testStep("frame-crashes", dir, race, "^TestDurableSigningFrameCrashes$/^"+kind+"$", "TestDurableSigningFrameCrashes/"+kind), testStep("state-conflicts", dir, race, "^TestDurableStateConflict$/^"+kind+"$", "TestDurableStateConflict/"+kind)}, nil
+		steps := []step{testStep("frame-crashes", dir, race, "^TestDurableSigningFrameCrashes$/^"+kind+"$", "TestDurableSigningFrameCrashes/"+kind), testStep("state-conflicts", dir, race, "^TestDurableStateConflict$/^"+kind+"$", "TestDurableStateConflict/"+kind)}
+		if suite == "faults" {
+			steps = append([]step{testStep("dkg-checkpoints", dir, false, "^TestDurableDKGCheckpointCrashes$", "TestDurableDKGCheckpointCrashes")}, steps...)
+		}
+		return steps, nil
 	}
 	if suite == "stress" {
 		s := testStep("stress", dir, false, "^TestDurableEOAStress$/^"+kind+"$", "TestDurableEOAStress/"+kind)
