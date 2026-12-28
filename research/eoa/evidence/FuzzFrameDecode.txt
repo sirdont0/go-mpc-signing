@@ -1,0 +1,8 @@
+fuzz: elapsed: 0s, gathering baseline coverage: 0/2 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 2/2 completed, now fuzzing with 2 workers
+fuzz: elapsed: 3s, execs: 35307 (11767/sec), new interesting: 17 (total: 19)
+fuzz: elapsed: 6s, execs: 72206 (12298/sec), new interesting: 30 (total: 32)
+fuzz: elapsed: 9s, execs: 108699 (12165/sec), new interesting: 50 (total: 52)
+fuzz: elapsed: 10s, execs: 121203 (10664/sec), new interesting: 60 (total: 62)
+PASS
+ok  	example.com/standalone-mpc/research/eoa	11.399s

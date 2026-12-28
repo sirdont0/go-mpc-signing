@@ -1,0 +1,110 @@
+=== RUN   TestProfileIsolation
+--- PASS: TestProfileIsolation (0.00s)
+=== RUN   TestLabWorker
+    process_test.go:49: child process only
+--- SKIP: TestLabWorker (0.00s)
+=== RUN   TestCandidates
+=== RUN   TestCandidates/CMP
+    process_test.go:375: local EVM chain=1337 receipt_status=1 gas_used=204600 balance and nonce verified
+    process_test.go:377: CMP party=0 dkg_ms=36951 sign_ms=[43430 30880 32099] dkg_wire_bytes=122076 sign_wire_bytes=[25056 25058 25058] sampled_heap_bytes=8019920 cpu_ms=151442 max_rss_bytes=90193920
+    process_test.go:377: CMP party=1 dkg_ms=36951 sign_ms=[43430 30880 32099] dkg_wire_bytes=122076 sign_wire_bytes=[25056 25058 25058] sampled_heap_bytes=8489824 cpu_ms=154101 max_rss_bytes=82903040
+    process_test.go:379: CMP DKG and 3 EIP-1559 signatures independently verified
+=== RUN   TestCandidates/GG18
+    process_test.go:375: local EVM chain=1337 receipt_status=1 gas_used=204600 balance and nonce verified
+    process_test.go:377: GG18 party=0 dkg_ms=10519 sign_ms=[721 735 478] dkg_wire_bytes=300356 sign_wire_bytes=[16847 16849 16849] sampled_heap_bytes=9106488 cpu_ms=31666 max_rss_bytes=109330432
+    process_test.go:377: GG18 party=1 dkg_ms=10519 sign_ms=[721 735 478] dkg_wire_bytes=300344 sign_wire_bytes=[16847 16849 16849] sampled_heap_bytes=8953728 cpu_ms=35304 max_rss_bytes=109166592
+    process_test.go:379: GG18 DKG and 3 EIP-1559 signatures independently verified
+--- PASS: TestCandidates (239.65s)
+    --- PASS: TestCandidates/CMP (207.96s)
+    --- PASS: TestCandidates/GG18 (31.68s)
+=== RUN   TestCMPDecoderAndSession
+--- PASS: TestCMPDecoderAndSession (5.73s)
+=== RUN   TestFrameReplay
+--- PASS: TestFrameReplay (0.00s)
+=== RUN   TestCandidateFaults
+=== RUN   TestCandidateFaults/CMP/missing-0
+    process_test.go:439: CMP missing=0 crash_party=-1 phase="" exits=[0 1]: no public signature
+=== RUN   TestCandidateFaults/CMP/crash-dkg-0
+    process_test.go:445: CMP missing=-1 crash_party=0 phase="dkg" exits=[42 1]: no public signature
+=== RUN   TestCandidateFaults/CMP/crash-sign-0
+    process_test.go:445: CMP missing=-1 crash_party=0 phase="sign" exits=[42 1]: no public signature
+=== RUN   TestCandidateFaults/CMP/missing-1
+    process_test.go:439: CMP missing=1 crash_party=-1 phase="" exits=[1 0]: no public signature
+=== RUN   TestCandidateFaults/CMP/crash-dkg-1
+    process_test.go:445: CMP missing=-1 crash_party=1 phase="dkg" exits=[1 42]: no public signature
+=== RUN   TestCandidateFaults/CMP/crash-sign-1
+    process_test.go:445: CMP missing=-1 crash_party=1 phase="sign" exits=[1 42]: no public signature
+=== RUN   TestCandidateFaults/GG18/missing-0
+    process_test.go:439: GG18 missing=0 crash_party=-1 phase="" exits=[0 1]: no public signature
+=== RUN   TestCandidateFaults/GG18/crash-dkg-0
+    process_test.go:445: GG18 missing=-1 crash_party=0 phase="dkg" exits=[42 1]: no public signature
+=== RUN   TestCandidateFaults/GG18/crash-sign-0
+    process_test.go:445: GG18 missing=-1 crash_party=0 phase="sign" exits=[42 1]: no public signature
+=== RUN   TestCandidateFaults/GG18/missing-1
+    process_test.go:439: GG18 missing=1 crash_party=-1 phase="" exits=[1 0]: no public signature
+=== RUN   TestCandidateFaults/GG18/crash-dkg-1
+    process_test.go:445: GG18 missing=-1 crash_party=1 phase="dkg" exits=[1 42]: no public signature
+=== RUN   TestCandidateFaults/GG18/crash-sign-1
+    process_test.go:445: GG18 missing=-1 crash_party=1 phase="sign" exits=[1 42]: no public signature
+--- PASS: TestCandidateFaults (219.83s)
+    --- PASS: TestCandidateFaults/CMP/missing-0 (0.05s)
+    --- PASS: TestCandidateFaults/CMP/crash-dkg-0 (2.92s)
+    --- PASS: TestCandidateFaults/CMP/crash-sign-0 (23.55s)
+    --- PASS: TestCandidateFaults/CMP/missing-1 (0.03s)
+    --- PASS: TestCandidateFaults/CMP/crash-dkg-1 (3.49s)
+    --- PASS: TestCandidateFaults/CMP/crash-sign-1 (38.38s)
+    --- PASS: TestCandidateFaults/GG18/missing-0 (0.04s)
+    --- PASS: TestCandidateFaults/GG18/crash-dkg-0 (31.29s)
+    --- PASS: TestCandidateFaults/GG18/crash-sign-0 (25.46s)
+    --- PASS: TestCandidateFaults/GG18/missing-1 (0.02s)
+    --- PASS: TestCandidateFaults/GG18/crash-dkg-1 (50.64s)
+    --- PASS: TestCandidateFaults/GG18/crash-sign-1 (43.95s)
+=== RUN   TestBNBNonceMismatch
+    process_test.go:455: BNB v4: differing internal nonces with identical outer context rejected by library
+    process_test.go:455: GG18 missing=-1 crash_party=-1 phase="" exits=[1 1]: no public signature
+--- PASS: TestBNBNonceMismatch (27.13s)
+=== RUN   TestCandidateBenchmark
+    process_test.go:470: set EOA_LAB_BENCH=1
+--- SKIP: TestCandidateBenchmark (0.00s)
+=== RUN   TestUnsignedPolicy
+=== RUN   TestUnsignedPolicy/nonce
+=== RUN   TestUnsignedPolicy/fee
+=== RUN   TestUnsignedPolicy/gas
+=== RUN   TestUnsignedPolicy/access-list
+=== RUN   TestUnsignedPolicy/chain
+=== RUN   TestUnsignedPolicy/recipient
+=== RUN   TestUnsignedPolicy/amount
+=== RUN   TestUnsignedPolicy/tip
+=== RUN   TestUnsignedPolicy/data
+--- PASS: TestUnsignedPolicy (0.00s)
+    --- PASS: TestUnsignedPolicy/nonce (0.00s)
+    --- PASS: TestUnsignedPolicy/fee (0.00s)
+    --- PASS: TestUnsignedPolicy/gas (0.00s)
+    --- PASS: TestUnsignedPolicy/access-list (0.00s)
+    --- PASS: TestUnsignedPolicy/chain (0.00s)
+    --- PASS: TestUnsignedPolicy/recipient (0.00s)
+    --- PASS: TestUnsignedPolicy/amount (0.00s)
+    --- PASS: TestUnsignedPolicy/tip (0.00s)
+    --- PASS: TestUnsignedPolicy/data (0.00s)
+=== RUN   FuzzFrameDecode
+=== RUN   FuzzFrameDecode/seed#0
+=== RUN   FuzzFrameDecode/seed#1
+--- PASS: FuzzFrameDecode (0.00s)
+    --- PASS: FuzzFrameDecode/seed#0 (0.00s)
+    --- PASS: FuzzFrameDecode/seed#1 (0.00s)
+=== RUN   FuzzCMPDecode
+=== RUN   FuzzCMPDecode/seed#0
+=== RUN   FuzzCMPDecode/seed#1
+=== RUN   FuzzCMPDecode/seed#2
+--- PASS: FuzzCMPDecode (0.00s)
+    --- PASS: FuzzCMPDecode/seed#0 (0.00s)
+    --- PASS: FuzzCMPDecode/seed#1 (0.00s)
+    --- PASS: FuzzCMPDecode/seed#2 (0.00s)
+=== RUN   FuzzUnsignedTx
+=== RUN   FuzzUnsignedTx/seed#0
+=== RUN   FuzzUnsignedTx/seed#1
+--- PASS: FuzzUnsignedTx (0.00s)
+    --- PASS: FuzzUnsignedTx/seed#0 (0.00s)
+    --- PASS: FuzzUnsignedTx/seed#1 (0.00s)
+PASS
+ok  	example.com/standalone-mpc/research/eoa	494.363s

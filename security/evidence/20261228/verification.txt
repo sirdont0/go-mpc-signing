@@ -1,0 +1,21 @@
+2026-12-28 local synthetic test verification
+make check: PASS (fmt, unit/integration, race, vet, demo)
+go mod verify: all modules verified
+go build ./...: PASS
+go test -race ./internal/node -run '^TestConcurrentSigningAndReplay$' -count=5 -timeout=90s: PASS
+make fuzz: PASS
+FuzzSigningRequest: 2987833 executions
+FuzzDKGRound1Decode: 1458311 executions
+FuzzDKGRound2Decode: 64744 executions
+FuzzFROSTCommitmentListDecode: 2046728 executions
+FuzzBNBDecode: 89099 executions, 15s, 2 workers, PASS
+govulncheck@v1.11.0 -test ./... root and research/eoa: No vulnerabilities found.
+gosec@v2.31.0 root: 19 files, 11 nosec, 0 issues
+EOA check and race summaries: research/eoa/evidence/20261228/
+
+Follow-up verification after 2026-12-28 security hardening:
+- `make check`: PASS after the final DKG Round-2 transport and strict private-file permission changes (unit/integration tests, race detector, vet, demo).
+- `go build ./...`: PASS.
+- `go mod verify`: all modules verified.
+- `gosec@v2.31.0 ./...`: final run exited 0. Current source contains 9 `#nosec` annotations; no new suppressions or dependencies were added.
+- Focused regressions cover owner-executable private files, strict audit/lock/keystore/TLS permissions, and byte-exact DKG Round-2 JSON/base64 compatibility with malformed-input rejection.

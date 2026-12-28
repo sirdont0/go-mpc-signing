@@ -1,0 +1,38 @@
+{
+  "suite": "check",
+  "jobs": 1,
+  "started_at": "2026-12-27T22:31:08.487021Z",
+  "results": [
+    {
+      "backend": "frost-ed25519",
+      "status": "PASS",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "PASS",
+          "duration_ms": 4405,
+          "log": "frost-ed25519-tests.jsonl"
+        },
+        {
+          "name": "vet",
+          "status": "PASS",
+          "duration_ms": 192,
+          "log": "frost-ed25519-vet.jsonl"
+        },
+        {
+          "name": "modules",
+          "status": "PASS",
+          "duration_ms": 240,
+          "log": "frost-ed25519-modules.jsonl"
+        },
+        {
+          "name": "process-demo",
+          "status": "PASS",
+          "duration_ms": 919,
+          "log": "frost-ed25519-process-demo.jsonl"
+        }
+      ]
+    }
+  ],
+  "status": "PASS"
+}

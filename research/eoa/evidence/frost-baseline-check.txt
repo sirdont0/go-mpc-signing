@@ -1,0 +1,34 @@
+go test ./... -count=1
+ok  	example.com/standalone-mpc/cmd/mpc	0.309s
+ok  	example.com/standalone-mpc/internal/audit	0.483s
+ok  	example.com/standalone-mpc/internal/coordinator	0.288s
+ok  	example.com/standalone-mpc/internal/node	1.105s
+ok  	example.com/standalone-mpc/internal/protocol	0.275s
+ok  	example.com/standalone-mpc/internal/store	0.549s
+ok  	example.com/standalone-mpc/internal/transport	0.361s
+?   	example.com/standalone-mpc/pkg/mpc	[no test files]
+ok  	example.com/standalone-mpc/security/fuzz	0.288s
+go test -race ./... -count=1
+ok  	example.com/standalone-mpc/cmd/mpc	1.263s
+ok  	example.com/standalone-mpc/internal/audit	1.236s
+ok  	example.com/standalone-mpc/internal/coordinator	1.280s
+ok  	example.com/standalone-mpc/internal/node	4.409s
+ok  	example.com/standalone-mpc/internal/protocol	1.228s
+ok  	example.com/standalone-mpc/internal/store	2.933s
+ok  	example.com/standalone-mpc/internal/transport	1.272s
+?   	example.com/standalone-mpc/pkg/mpc	[no test files]
+ok  	example.com/standalone-mpc/security/fuzz	1.229s
+go vet ./...
+go run ./cmd/mpc demo
+2026/12/26 01:21:48 party=1 event=listener_started address=127.0.0.1:58029 tls=1.3_mtls
+2026/12/26 01:21:48 party=2 event=listener_started address=127.0.0.1:58030 tls=1.3_mtls
+
+MPC demo completed
+participants: 1 + 2 (2-of-2)
+key ID: eb53520bb397a977f3c3d607c37f84bc5bf51d18be16d7e52462dbbcaf5008fb
+public key: 23a914b623e50a33fae6023a536779d245de0a86c7624c1d1cc373bfd63b58bb
+operation ID: operation-de15c21889efd632
+signing digest: 0fdc51374c2fa96ec165638527ad7607fb1990d5c0b58a8c6dd156de395f487b
+signature: 292a60428dc24dee4fe697a0fa528ca1873e30ef538136bbba2d1bac4cb571565b4b2e0cf3678ad77dbf9f68806b8bf56ddb46d77541221c5ccdf7e4689eae07
+verification: PASS (crypto/ed25519)
+secret shares and DKG round-2 packages were not returned by the coordinator API

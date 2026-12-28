@@ -1,0 +1,68 @@
+{
+  "suite": "check",
+  "jobs": 2,
+  "started_at": "2026-12-27T22:17:23.781386Z",
+  "results": [
+    {
+      "backend": "taurus-cmp",
+      "status": "PASS",
+      "steps": [
+        {
+          "name": "protocol",
+          "status": "PASS",
+          "duration_ms": 23595,
+          "log": "taurus-cmp-protocol.jsonl"
+        },
+        {
+          "name": "policy-and-adapter",
+          "status": "PASS",
+          "duration_ms": 5166,
+          "log": "taurus-cmp-policy-and-adapter.jsonl"
+        },
+        {
+          "name": "vet",
+          "status": "PASS",
+          "duration_ms": 531,
+          "log": "taurus-cmp-vet.jsonl"
+        },
+        {
+          "name": "modules",
+          "status": "PASS",
+          "duration_ms": 1096,
+          "log": "taurus-cmp-modules.jsonl"
+        }
+      ]
+    },
+    {
+      "backend": "bnb-gg18",
+      "status": "PASS",
+      "steps": [
+        {
+          "name": "protocol",
+          "status": "PASS",
+          "duration_ms": 160135,
+          "log": "bnb-gg18-protocol.jsonl"
+        },
+        {
+          "name": "policy-and-adapter",
+          "status": "PASS",
+          "duration_ms": 18109,
+          "log": "bnb-gg18-policy-and-adapter.jsonl"
+        },
+        {
+          "name": "vet",
+          "status": "PASS",
+          "duration_ms": 490,
+          "log": "bnb-gg18-vet.jsonl"
+        },
+        {
+          "name": "modules",
+          "status": "PASS",
+          "duration_ms": 1066,
+          "log": "bnb-gg18-modules.jsonl"
+        }
+      ]
+    }
+  ],
+  "status": "PASS"
+}

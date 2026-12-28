@@ -1,0 +1,17 @@
+/bin/
+/data/
+/coverage.out
+/testdata/fuzz/
+*.tmp
+*.log
+.DS_Store
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+keyshare.enc
+audit.jsonl
+operations.json
+peer-public.json

@@ -1,0 +1,21 @@
+go version go1.26.12 darwin/arm64
+Darwin arm64
+Apple M4 Pro
+25769803776
+14
+=== RUN   TestCandidateBenchmark
+=== RUN   TestCandidateBenchmark/CMP
+    process_test.go:492: CMP run=1 dkg_ms=3791 signs_ms=[823 1278 1134 1248 1091 1560 1252 821 1575 1566]/[823 1278 1134 1248 1091 1560 1252 821 1575 1566] cpu_ms_pair=23566 peak_worker_rss_bytes=41746432
+    process_test.go:492: CMP run=2 dkg_ms=3408 signs_ms=[814 814 1563 1147 1135 1573 934 858 1148 1531]/[814 814 1563 1147 1134 1573 934 858 1148 1531] cpu_ms_pair=23654 peak_worker_rss_bytes=41697280
+    process_test.go:492: CMP run=3 dkg_ms=3313 signs_ms=[1571 860 1136 859 860 1141 1099 1245 817 1096]/[1571 860 1136 859 860 1141 1099 1245 817 1096] cpu_ms_pair=24061 peak_worker_rss_bytes=41631744
+    process_test.go:494: SUMMARY CMP dkg_n=3 dkg_p50/p95/p99_ms=3408/3791/3791 sign_n=30 sign_p50/p95/p99_ms=1135/1573/1575 dkg_mean_wire_bytes_pair=244157 sign_mean_wire_bytes_pair=50115 total_worker_cpu_ms=71281 max_worker_rss_bytes=41746432
+=== RUN   TestCandidateBenchmark/GG18
+    process_test.go:492: GG18 run=1 dkg_ms=15499 signs_ms=[413 420 422 361 406 410 638 625 654 594]/[413 420 422 361 406 410 638 625 654 594] cpu_ms_pair=56802 peak_worker_rss_bytes=58802176
+    process_test.go:492: GG18 run=2 dkg_ms=21294 signs_ms=[371 373 672 668 421 596 608 353 369 626]/[371 373 672 668 421 596 608 353 369 626] cpu_ms_pair=47330 peak_worker_rss_bytes=45039616
+    process_test.go:492: GG18 run=3 dkg_ms=19842 signs_ms=[598 420 360 653 611 369 671 598 625 680]/[598 420 360 653 611 369 671 598 625 681] cpu_ms_pair=70692 peak_worker_rss_bytes=46792704
+    process_test.go:494: SUMMARY GG18 dkg_n=3 dkg_p50/p95/p99_ms=19842/21294/21294 sign_n=30 sign_p50/p95/p99_ms=594/672/681 dkg_mean_wire_bytes_pair=600701 sign_mean_wire_bytes_pair=33702 total_worker_cpu_ms=174824 max_worker_rss_bytes=58802176
+--- PASS: TestCandidateBenchmark (123.99s)
+    --- PASS: TestCandidateBenchmark/CMP (49.80s)
+    --- PASS: TestCandidateBenchmark/GG18 (74.19s)
+PASS
+ok  	example.com/standalone-mpc/research/eoa	124.484s

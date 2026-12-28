@@ -1,0 +1,20 @@
+{
+  "suite": "race",
+  "jobs": 1,
+  "started_at": "2026-12-27T22:31:14.312215Z",
+  "results": [
+    {
+      "backend": "frost-ed25519",
+      "status": "PASS",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "PASS",
+          "duration_ms": 13864,
+          "log": "frost-ed25519-tests.jsonl"
+        }
+      ]
+    }
+  ],
+  "status": "PASS"
+}
