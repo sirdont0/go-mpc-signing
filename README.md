@@ -11,8 +11,8 @@
 | Раздел | Как начать |
 | --- | --- |
 | Запуск | `make run` |
-| Проверка | `make verify` для FROST и EOA lab |
-| Документация | [Спецификация](SPEC.md) · [Указатель](docs/README.md) |
+| Проверка | `make check` для основного профиля FROST |
+| Документация | [Короткая инструкция для проверки](docs/SUBMISSION.md) · [Спецификация](SPEC.md) · [Указатель](docs/README.md) |
 
 **Модули:** [Go Authorization](https://github.com/sirdont0/go-authorization) · Go MPC Signing · [Go Sepolia Ledger](https://github.com/sirdont0/go-sepolia-ledger)
 
